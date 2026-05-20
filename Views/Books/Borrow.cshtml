@@ -1,0 +1,50 @@
+@model KütüphaneTakip.Models.BorrowRecord
+
+@{
+    ViewData["Title"] = "Ödünç Ver";
+}
+
+<div class="container mt-4">
+    <h2>Ödünç Verilen Kitap: @Model.Book?.Title</h2>
+    <hr />
+    <div class="row">
+        <div class="col-md-6">
+            <form asp-action="Borrow">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="BookId" />
+                
+                <div class="mb-3">
+                    <label class="form-label">Book Title</label>
+                    <input type="text" class="form-control" value="@Model.Book?.Title" disabled />
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="BorrowerName" class="form-label">Borrower Name</label>
+                    <input asp-for="BorrowerName" class="form-control" placeholder="Enter full name..." />
+                    <span asp-validation-for="BorrowerName" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="BorrowDate" class="form-label">Borrow Date</label>
+                    <input asp-for="BorrowDate" type="date" class="form-control" value="@Model.BorrowDate.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="BorrowDate" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="ReturnDate" class="form-label">Expected Return Date</label>
+                    <input asp-for="ReturnDate" type="date" class="form-control" value="@Model.ReturnDate.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="ReturnDate" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-hand-holding-hand"></i> İşlemi Onayla</button>
+                    <a asp-action="Index" class="btn btn-secondary ms-2">İptal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

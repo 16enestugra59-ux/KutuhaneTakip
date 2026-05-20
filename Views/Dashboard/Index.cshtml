@@ -1,0 +1,97 @@
+@{
+    ViewData["Title"] = "Gösterge Paneli";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Kütüphane Gösterge Paneli</h2>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">En Çok Ödünç Alınan Kitaplar</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="mostBorrowedChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">Kütüphane Stok Durumu</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="stockStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $.ajax({
+                url: '@Url.Action("GetChartData", "Dashboard")',
+                type: 'GET',
+                success: function (data) {
+                    // Most Borrowed Books Chart
+                    var ctxBorrowed = document.getElementById('mostBorrowedChart').getContext('2d');
+                    new Chart(ctxBorrowed, {
+                        type: 'bar',
+                        data: {
+                            labels: data.mostBorrowedLabels,
+                            datasets: [{
+                                label: 'Ödünç Alınma Sayısı',
+                                data: data.mostBorrowedData,
+                                backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                                borderColor: 'rgba(54, 162, 235, 1)',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        stepSize: 1
+                                    }
+                                }
+                            }
+                        }
+                    });
+
+                    // Stock Status Chart
+                    var ctxStock = document.getElementById('stockStatusChart').getContext('2d');
+                    new Chart(ctxStock, {
+                        type: 'pie',
+                        data: {
+                            labels: data.stockLabels,
+                            datasets: [{
+                                data: data.stockData,
+                                backgroundColor: [
+                                    'rgba(75, 192, 192, 0.6)', // Available
+                                    'rgba(255, 99, 132, 0.6)'  // Borrowed
+                                ],
+                                borderColor: [
+                                    'rgba(75, 192, 192, 1)',
+                                    'rgba(255, 99, 132, 1)'
+                                ],
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true
+                        }
+                    });
+                },
+                error: function () {
+                    console.error("Grafik verileri yüklenemedi.");
+                }
+            });
+        });
+    </script>
+}
